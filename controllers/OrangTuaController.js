@@ -24,3 +24,47 @@ exports.create = async (req, res) => {
     });
   }
 };
+
+// Mengubah data OrangTua
+exports.update = async (req, res) => {
+  try {
+    const data = await OrangTua.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true, runValidators: true }
+    );
+
+    if (!data) {
+      return res.status(404).json({
+        message: 'Data orang tua tidak ditemukan'
+      });
+    }
+
+    res.status(200).json(data);
+  } catch (err) {
+    res.status(400).json({
+      message: err.message
+    });
+  }
+};
+
+// Menghapus data OrangTua
+exports.remove = async (req, res) => {
+  try {
+    const data = await OrangTua.findByIdAndDelete(req.params.id);
+
+    if (!data) {
+      return res.status(404).json({
+        message: 'Data orang tua tidak ditemukan'
+      });
+    }
+
+    res.status(200).json({
+      message: 'Data orang tua berhasil dihapus'
+    });
+  } catch (err) {
+    res.status(400).json({
+      message: err.message
+    });
+  }
+};

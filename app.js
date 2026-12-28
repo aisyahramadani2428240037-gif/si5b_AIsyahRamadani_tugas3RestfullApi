@@ -1,34 +1,36 @@
-
 require('dotenv').config();
 
 const express = require('express');
 const app = express();
 const PORT = 3000;
 const mongoose = require('mongoose');
+const cors = require('cors');
 
+const authRoutes = require('./routes/authRoutes');
 const orangTuaRoutes = require('./routes/OrangTuaRoutes');
 const toddlerRoutes = require('./routes/toddlerRoutes');
 
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET belum diisi di .env');
+  process.exit(1);
+}
+
+app.use(cors({
+  origin: process.env.CORS_ORIGIN || '*'
+}));
+
+// Middleware untuk membaca JSON
 app.use(express.json({
   strict: true
 }));
 
-// Middleware API Key
-const API_KEY = 'si5b_rahasia123';
-
-function cekApiKey(req, res, next) {
-  const apiKey = req.headers['x-api-key'];
-
-  if (apiKey !== API_KEY) {
-    return res.status(401).json({
-      message: 'API key tidak valid'
-    });
-  }
-
+// Memastikan req.body selalu berupa objek
+app.use((req, res, next) => {
+  req.body ??= {};
   next();
-}
+});
 
-// Middleware format JSON
+// Middleware penanganan format JSON yang salah
 app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({
@@ -43,10 +45,9 @@ app.get('/', (req, res) => {
   res.send('Server Express.js berjalan!');
 });
 
-// Route Toddler
+// Daftarkan routes
+app.use('/auth', authRoutes);
 app.use('/toddler', toddlerRoutes);
-
-// Route OrangTua
 app.use('/orangtua', orangTuaRoutes);
 
 // Koneksi MongoDB
